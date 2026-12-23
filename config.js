@@ -56,7 +56,7 @@ window.DIGIKHOONE_CONFIG = {
     slideDurationMs: 5200,
     slides: [
       {
-        image: 'assets/hero.jpg',
+        image: 'assets/hero.jpg?v=2',
         badge: 'گیم استور تخصصی',
         title: 'نصب بازی‌های PS4 و PS5 با تحویل سریع',
         subtitle: 'آرشیو کامل بازی‌های روز، اکانت‌های قانونی و سرویس تخصصی کنسول در دیجیخونه.',
@@ -65,7 +65,7 @@ window.DIGIKHOONE_CONFIG = {
         ctaLabel: 'لیست و استعلام بازی',
       },
       {
-        image: 'assets/craft.jpg',
+        image: 'assets/craft.jpg?v=2',
         badge: 'خدمات موبایل',
         title: 'تعمیرات، نرم‌افزار و لوازم جانبی موبایل',
         subtitle: 'انتقال اطلاعات، تنظیمات تخصصی، عیب‌یابی و اکسسوری‌های باکیفیت برای گوشی شما.',
@@ -74,7 +74,7 @@ window.DIGIKHOONE_CONFIG = {
         ctaLabel: 'استعلام خدمات موبایل',
       },
       {
-        image: 'assets/wrap.jpg',
+        image: 'assets/wrap.jpg?v=2',
         badge: 'خدمات کامپیوتر',
         title: 'اسمبل، ارتقا و سرویس تخصصی PC و لپ‌تاپ',
         subtitle: 'نصب ویندوز و درایور، ارتقای SSD و رم، عیب‌یابی سخت‌افزار و سیستم‌های گیمینگ.',
