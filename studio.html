@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استودیوی QR کد و ویرایش کارت دیجیخونه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0d0b;
+      --card: #181410;
+      --card-elev: #211c17;
+      --border: rgba(247, 242, 234, 0.10);
+      --border-gold: rgba(217, 178, 111, 0.36);
+      --text: #f7f2ea;
+      --muted: #a99f91;
+      --accent: #d9b26f;
+      --accent-deep: #b88e47;
+      --accent-fg: #14100b;
+      --success: #4cc38a;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background: radial-gradient(circle at 80% 0%, rgba(217, 178, 111, 0.11), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .ltr { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 20px 16px 60px; }
+    header.topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .topbar h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .topbar p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-elev); color: var(--text); font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.2s ease, filter 0.2s ease;
+    }
+    .btn:hover { border-color: var(--border-gold); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: var(--accent-fg); border-color: transparent; font-weight: 700;
+    }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .layout {
+      display: grid; grid-template-columns: 1fr; gap: 22px; align-items: start;
+    }
+    @media (min-width: 920px) {
+      .layout { grid-template-columns: 420px 1fr; }
+    }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 20px;
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+    .qr-stage {
+      background: #ffffff; border-radius: 20px; padding: 18px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 14px; max-width: 300px;
+    }
+    .qr-stage svg { width: 100%; height: auto; display: block; }
+    .pill-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 4px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 16px;
+    }
+    .pill-tabs button {
+      flex: 1; min-width: 90px; padding: 8px 10px; border-radius: 10px; border: none;
+      background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .pill-tabs button.active {
+      background: var(--card-elev); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+    }
+    .field-grid { display: grid; gap: 12px; }
+    @media (min-width: 600px) {
+      .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    }
+    label.field { display: grid; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    input[type="text"], input[type="url"], input[type="email"], textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-family: inherit; font-size: 13px; outline: none; transition: border-color 0.2s ease;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 74px; resize: vertical; }
+    .check-row {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text);
+      cursor: pointer; padding: 4px 0;
+    }
+    .check-row input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+    .btn-full { grid-column: 1 / -1; }
+    .stand-preview {
+      margin-top: 16px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      background: var(--bg); text-align: center;
+    }
+    .stand-preview canvas { width: 100%; max-width: 280px; height: auto; display: block; margin: 0 auto; }
+    .hint {
+      font-size: 12px; color: var(--muted); background: rgba(217, 178, 111, 0.08);
+      border: 1px solid var(--border-gold); border-radius: 12px; padding: 10px 12px; margin-top: 12px;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .social-edit-item {
+      display: grid; grid-template-columns: auto 1fr 1.3fr; gap: 8px; align-items: center;
+      padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    }
+    @media (max-width: 580px) {
+      .social-edit-item { grid-template-columns: 1fr; }
+    }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translate(-50%, -80px);
+      background: var(--card-elev); border: 1px solid var(--border-gold); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; transition: all 0.25s ease; z-index: 99; pointer-events: none;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>استودیوی QR کد و شخصی‌سازی دیجیخونه</h1>
+        <p>تولید QR کد چاپی باکیفیت (PNG / SVG)، استند رومیزی آماده چاپ و خروجی تنظیمات <code>config.js</code></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="index.html" class="btn">مشاهده کارت مشتری</a>
+        <button type="button" class="btn btn-primary" id="downloadConfigBtn">دانلود config.js جدید</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Right Column: Live QR & Print Stand -->
+      <section class="panel">
+        <h2>خروجی QR کد واقعی و قابل اسکن</h2>
+        <div class="pill-tabs" id="qrModeTabs">
+          <button type="button" data-qrmode="url" class="active">لینک صفحه هوشمند</button>
+          <button type="button" data-qrmode="vcard">مخاطب آفلاین (vCard)</button>
+        </div>
+
+        <div class="qr-stage" id="qrStage"></div>
+        <div id="qrMeta" style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:10px"></div>
+
+        <div class="field-grid">
+          <label class="field">
+            آدرس اینترنتی QR (مثلاً GitHub Pages یا digikhoone.ir/card)
+            <input type="url" id="qrTargetUrl" class="ltr" />
+          </label>
+          <div class="field-row-2">
+            <label class="field">
+              رنگ اصلی نقاط
+              <select id="qrPalette">
+                <option value="obsidian">مشکی و طلایی</option>
+                <option value="mono">مشکی کلاسیک (حداکثر کنتراست)</option>
+                <option value="sand">قهوه‌ای و برنز</option>
+                <option value="emerald">یشمی و برنز</option>
+                <option value="navy">سرمه‌ای</option>
+              </select>
+            </label>
+            <label class="field">
+              استایل نقاط
+              <select id="qrStyle">
+                <option value="rounded">گرد مدرن</option>
+                <option value="square">مربع کلاسیک</option>
+              </select>
+            </label>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="qrCenterLogo" checked />
+            <span>نمایش نشان مرکزی «دخ» (با تصحیح خطای سطح H)</span>
+          </label>
+        </div>
+
+        <div class="btn-grid">
+          <button type="button" class="btn btn-primary" id="dlQrPng">دانلود PNG (1200px)</button>
+          <button type="button" class="btn" id="dlQrSvg">دانلود وکتور SVG</button>
+          <button type="button" class="btn btn-full" id="dlStandPng">دانلود استند رومیزی آماده چاپ (PNG)</button>
+        </div>
+
+        <div class="stand-preview">
+          <canvas id="standCanvas" width="1200" height="1680"></canvas>
+        </div>
+
+        <div class="hint">
+          برای تجربه «ویدیو / اسلایدر جذاب» موقع اسکن مشتری، حتماً حالت <strong>لینک صفحه هوشمند</strong> را روی چاپ استند بگذارید. حالت vCard آفلاین مناسب چاپ پشت کارت ویزیت به‌عنوان نسخه پشتیبان بدون اینترنت است.
+        </div>
+      </section>
+
+      <!-- Left Column: Content Editor -->
+      <section class="panel">
+        <div class="pill-tabs" id="editorTabs">
+          <button type="button" data-tab="brand" class="active">اطلاعات و تم</button>
+          <button type="button" data-tab="socials">شبکه‌های اجتماعی</button>
+          <button type="button" data-tab="media">ویدیو و کد هدیه</button>
+        </div>
+
+        <!-- Brand Tab -->
+        <div class="tab-content active" id="tab-brand">
+          <div class="field-grid">
+            <div class="field-row-2">
+              <label class="field">نام فروشگاه<input type="text" id="f_name" /></label>
+              <label class="field">نام انگلیسی<input type="text" id="f_nameEn" class="ltr" /></label>
+            </div>
+            <label class="field">شعار کوتاه<input type="text" id="f_tagline" /></label>
+            <label class="field">توضیح معرفی فروشگاه<textarea id="f_bio"></textarea></label>
+            <div class="field-row-2">
+              <label class="field">تلفن ثابت<input type="text" id="f_landline" class="ltr" /></label>
+              <label class="field">شماره همراه / واتساپ<input type="text" id="f_mobile" class="ltr" /></label>
+            </div>
+            <div class="field-row-2">
+              <label class="field">ایمیل (اختیاری)<input type="email" id="f_email" class="ltr" /></label>
+              <label class="field">تم پیش‌فرض کارت مشتری
+                <select id="f_theme">
+                  <option value="obsidian">زغالی و طلایی</option>
+                  <option value="sand">کرم و برنز</option>
+                  <option value="emerald">یشمی و برنز</option>
+                  <option value="navy">سرمه‌ای مینیمال</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">نشانی دقیق فروشگاه<textarea id="f_address"></textarea></label>
+            <div class="field-row-2">
+              <label class="field">لینک گوگل مپ (اختیاری)<input type="url" id="f_mapGoogle" class="ltr" /></label>
+              <label class="field">لینک نشان (اختیاری)<input type="url" id="f_mapNeshan" class="ltr" /></label>
+            </div>
+            <label class="field">لینک بلد (اختیاری)<input type="url" id="f_mapBalad" class="ltr" /></label>
+          </div>
+        </div>
+
+        <!-- Socials Tab -->
+        <div class="tab-content" id="tab-socials">
+          <p style="font-size:12px;color:var(--muted);margin-top:0">تیک هر پلتفرم فعال را بزنید و آیدی و لینک واقعی دیجیخونه را وارد کنید.</p>
+          <div class="field-grid" id="socialsEditorList"></div>
+        </div>
+
+        <!-- Media & Offer Tab -->
+        <div class="tab-content" id="tab-media">
+          <div class="field-grid">
+            <label class="field">حالت نمایش پیش‌فرض بالای صفحه
+              <select id="f_mediaMode">
+                <option value="slider">اسلایدر سینمایی عکس</option>
+                <option value="video">ویدیوی معرفی (نیازمند لینک مستقیم MP4)</option>
+              </select>
+            </label>
+            <label class="field">لینک مستقیم ویدیوی MP4 / WebM (اختیاری)
+              <input type="url" id="f_videoUrl" class="ltr" placeholder="https://example.com/digikhoone-intro.mp4" />
+            </label>
+            <div class="field-row-2">
+              <label class="field">عنوان ویدیو<input type="text" id="f_videoTitle" /></label>
+              <label class="field">زیرعنوان ویدیو<input type="text" id="f_videoSubtitle" /></label>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:6px 0" />
+            <label class="check-row">
+              <input type="checkbox" id="f_offerEnabled" />
+              <span>نمایش کارت هدیه / کد تخفیف ویژه اسکن QR</span>
+            </label>
+            <div class="field-row-2">
+              <label class="field">عنوان کارت هدیه<input type="text" id="f_offerTitle" /></label>
+              <label class="field">کد تخفیف<input type="text" id="f_offerCode" class="ltr" /></label>
+            </div>
+            <label class="field">توضیح کارت هدیه<input type="text" id="f_offerDesc" /></label>
+            <label class="check-row">
+              <input type="checkbox" id="f_showStudioLink" />
+              <span>نمایش دکمه کوچک «ویرایش کارت» در پایین صفحه مشتری (قبل از چاپ نهایی خاموش کنید)</span>
+            </label>
+          </div>
+          <div class="hint">
+            برای عوض کردن عکس‌های اسلایدر، کافی‌ست ۳ فایل جدید با همین نام‌ها داخل پوشه <code>assets/</code> جایگزین کنید: <code>hero.jpg</code>، <code>craft.jpg</code> و <code>wrap.jpg</code>.
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="qr.js"></script>
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const cfg = JSON.parse(JSON.stringify(window.DIGIKHOONE_CONFIG));
+      let qrMode = 'url';
+
+      const PALETTES = {
+        obsidian: { fg: '#15120f', accent: '#b88e47', bg: '#ffffff', standBg: '#120f0c', standCard: '#1b1612', standText: '#f7f2ea', standAccent: '#d9b26f' },
+        mono: { fg: '#000000', accent: '#000000', bg: '#ffffff', standBg: '#ffffff', standCard: '#f4f4f4', standText: '#111111', standAccent: '#111111' },
+        sand: { fg: '#2b2017', accent: '#8f5f36', bg: '#ffffff', standBg: '#f5efe7', standCard: '#fffdf9', standText: '#221a14', standAccent: '#8f5f36' },
+        emerald: { fg: '#10241e', accent: '#235e4a', bg: '#ffffff', standBg: '#0c1814', standCard: '#132620', standText: '#eef4f1', standAccent: '#c9a46b' },
+        navy: { fg: '#101f33', accent: '#1e426e', bg: '#ffffff', standBg: '#f4f6f9', standCard: '#ffffff', standText: '#101f33', standAccent: '#163052' },
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      let tTimer;
+      function toast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(tTimer);
+        tTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      function buildVCard() {
+        const norm = (n) => {
+          const d = String(n || '').replace(/\D/g, '');
+          return d.startsWith('0') ? '+98' + d.slice(1) : d;
+        };
+        const lines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${cfg.brand.name}`,
+          `ORG:${cfg.brand.name}`,
+          cfg.contact.mobile ? `TEL;TYPE=CELL:${norm(cfg.contact.mobile)}` : '',
+          cfg.contact.landline ? `TEL;TYPE=WORK:${norm(cfg.contact.landline)}` : '',
+          cfg.contact.email ? `EMAIL:${cfg.contact.email}` : '',
+          `URL:https://digikhoone.ir`,
+          'END:VCARD',
+        ].filter(Boolean);
+        return lines.join('\r\n');
+      }
+
+      function getCurrentPayload() {
+        if (qrMode === 'vcard') return buildVCard();
+        return (el('qrTargetUrl').value || cfg.brand.primaryUrl || 'https://digikhoone.ir').trim();
+      }
+
+      function getQrOptions() {
+        const p = PALETTES[el('qrPalette').value] || PALETTES.obsidian;
+        const rounded = el('qrStyle').value === 'rounded';
+        const showLogo = el('qrCenterLogo').checked && qrMode === 'url';
+        return {
+          fg: p.fg,
+          bg: p.bg,
+          accent: p.accent,
+          rounded,
+          logoText: showLogo ? (cfg.brand.monogram || 'دخ') : '',
+          quiet: 4,
+          palette: p,
+        };
+      }
+
+      function renderQRAndStand() {
+        const payload = getCurrentPayload();
+        const opts = getQrOptions();
+        const ecc = opts.logoText ? 'H' : (qrMode === 'vcard' ? 'M' : 'Q');
+        let qr;
+        try {
+          qr = MiniQR.encodeQR(payload, ecc);
+        } catch (err) {
+          el('qrStage').textContent = 'خطا: حجم داده بیش از حد مجاز QR است.';
+          return;
+        }
+        el('qrStage').innerHTML = MiniQR.renderQRSVG(qr, { ...opts, size: 280 });
+        el('qrMeta').textContent = `نسخه QR: ${qr.version} (${qr.size}×${qr.size}) • سطح تصحیح خطا: ${qr.ecc}`;
+        drawStandCanvas(qr, opts);
+      }
+
+      function drawStandCanvas(qr, opts) {
+        const canvas = el('standCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const p = opts.palette;
+
+        ctx.fillStyle = p.standBg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Elegant border frame
+        ctx.strokeStyle = p.standAccent;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(48, 48, W - 96, H - 96);
+        ctx.globalAlpha = 0.18;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(64, 64, W - 128, H - 128);
+        ctx.globalAlpha = 1;
+
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+
+        // Brand Name
+        ctx.fillStyle = p.standAccent;
+        ctx.font = '700 30px system-ui, sans-serif';
+        ctx.fillText(cfg.brand.nameEn || 'DIGIKHOONE', W / 2, 175);
+
+        ctx.fillStyle = p.standText;
+        ctx.font = '800 84px Vazirmatn, Tahoma, sans-serif';
+        ctx.fillText(cfg.brand.name || 'دیجیخونه', W / 2, 275);
+
+        ctx.fillStyle = p.standAccent;
+        ctx.font = '600 32px Vazirmatn, Tahoma, sans-serif';
+        ctx.fillText('برای مشاهده معرفی ویژه و ذخیره شماره اسکن کنید', W / 2, 345);
+
+        // White rounded QR frame
+        const qrSize = 720;
+        const qx = (W - qrSize) / 2;
+        const qy = 430;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(qx - 34, qy - 34, qrSize + 68, qrSize + 68, 48);
+        ctx.fill();
+
+        const tmp = document.createElement('canvas');
+        MiniQR.renderQRToCanvas(tmp, qr, { ...opts, pixelSize: qrSize });
+        ctx.drawImage(tmp, qx, qy);
+
+        // Contact details footer
+        ctx.fillStyle = p.standText;
+        ctx.direction = 'ltr';
+        ctx.font = '700 42px system-ui, sans-serif';
+        ctx.fillText(`${cfg.contact.landlineDisplay}   •   ${cfg.contact.mobileDisplay}`, W / 2, 1300);
+
+        ctx.fillStyle = p.standAccent;
+        ctx.font = '700 34px system-ui, sans-serif';
+        ctx.fillText('digikhoone.ir   |   digikhoone.com', W / 2, 1368);
+
+        ctx.direction = 'rtl';
+        ctx.fillStyle = p.standText;
+        ctx.globalAlpha = 0.7;
+        ctx.font = '500 28px Vazirmatn, Tahoma, sans-serif';
+        ctx.fillText('تماس مستقیم • واتساپ • شبکه‌های اجتماعی • ذخیره مخاطب', W / 2, 1465);
+        ctx.globalAlpha = 1;
+      }
+
+      function populateForm() {
+        el('qrTargetUrl').value = cfg.brand.primaryUrl || 'https://mkjamshidi.github.io/digikhoone-card/';
+        el('f_name').value = cfg.brand.name || '';
+        el('f_nameEn').value = cfg.brand.nameEn || '';
+        el('f_tagline').value = cfg.brand.tagline || '';
+        el('f_bio').value = cfg.brand.bio || '';
+        el('f_landline').value = cfg.contact.landline || '';
+        el('f_mobile').value = cfg.contact.mobile || '';
+        el('f_email').value = cfg.contact.email || '';
+        el('f_theme').value = cfg.brand.theme || 'obsidian';
+        el('f_address').value = cfg.contact.address || '';
+        el('f_mapGoogle').value = (cfg.contact.mapLinks && cfg.contact.mapLinks.google) || '';
+        el('f_mapNeshan').value = (cfg.contact.mapLinks && cfg.contact.mapLinks.neshan) || '';
+        el('f_mapBalad').value = (cfg.contact.mapLinks && cfg.contact.mapLinks.balad) || '';
+        el('f_mediaMode').value = cfg.media.mode || 'slider';
+        el('f_videoUrl').value = cfg.media.videoUrl || '';
+        el('f_videoTitle').value = cfg.media.videoTitle || '';
+        el('f_videoSubtitle').value = cfg.media.videoSubtitle || '';
+        el('f_offerEnabled').checked = Boolean(cfg.offer && cfg.offer.enabled);
+        el('f_offerTitle').value = (cfg.offer && cfg.offer.title) || '';
+        el('f_offerCode').value = (cfg.offer && cfg.offer.code) || '';
+        el('f_offerDesc').value = (cfg.offer && cfg.offer.description) || '';
+        el('f_showStudioLink').checked = cfg.showStudioLink !== false;
+
+        const list = el('socialsEditorList');
+        list.innerHTML = cfg.socials.map((s, idx) => `
+          <div class="social-edit-item">
+            <label class="check-row" style="padding:0">
+              <input type="checkbox" data-sidx="${idx}" data-sfield="enabled" ${s.enabled ? 'checked' : ''} />
+              <span style="min-width:68px;font-weight:700">${s.name}</span>
+            </label>
+            <input type="text" class="ltr" data-sidx="${idx}" data-sfield="handle" value="${s.handle || ''}" placeholder="آیدی" />
+            <input type="url" class="ltr" data-sidx="${idx}" data-sfield="url" value="${s.url || ''}" placeholder="https://..." />
+          </div>
+        `).join('');
+      }
+
+      function syncFromForm() {
+        cfg.brand.primaryUrl = el('qrTargetUrl').value.trim();
+        cfg.brand.name = el('f_name').value.trim();
+        cfg.brand.nameEn = el('f_nameEn').value.trim();
+        cfg.brand.tagline = el('f_tagline').value.trim();
+        cfg.brand.bio = el('f_bio').value.trim();
+        cfg.brand.theme = el('f_theme').value;
+        cfg.contact.landline = el('f_landline').value.trim();
+        cfg.contact.landlineDisplay = cfg.contact.landline.length === 11
+          ? `${cfg.contact.landline.slice(0, 3)}-${cfg.contact.landline.slice(3)}`
+          : cfg.contact.landline;
+        cfg.contact.mobile = el('f_mobile').value.trim();
+        cfg.contact.mobileDisplay = cfg.contact.mobile.length === 11
+          ? `${cfg.contact.mobile.slice(0, 4)}-${cfg.contact.mobile.slice(4, 7)}-${cfg.contact.mobile.slice(7)}`
+          : cfg.contact.mobile;
+        cfg.contact.email = el('f_email').value.trim();
+        cfg.contact.address = el('f_address').value.trim();
+        cfg.contact.mapLinks = {
+          google: el('f_mapGoogle').value.trim(),
+          neshan: el('f_mapNeshan').value.trim(),
+          balad: el('f_mapBalad').value.trim(),
+        };
+        cfg.media.mode = el('f_mediaMode').value;
+        cfg.media.videoUrl = el('f_videoUrl').value.trim();
+        cfg.media.videoTitle = el('f_videoTitle').value.trim();
+        cfg.media.videoSubtitle = el('f_videoSubtitle').value.trim();
+        cfg.offer = {
+          ...cfg.offer,
+          enabled: el('f_offerEnabled').checked,
+          title: el('f_offerTitle').value.trim(),
+          code: el('f_offerCode').value.trim(),
+          description: el('f_offerDesc').value.trim(),
+        };
+        cfg.showStudioLink = el('f_showStudioLink').checked;
+        renderQRAndStand();
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      // Wire events
+      el('qrModeTabs').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-qrmode]');
+        if (!b) return;
+        qrMode = b.dataset.qrmode;
+        el('qrModeTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+        renderQRAndStand();
+      });
+
+      el('editorTabs').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-tab]');
+        if (!b) return;
+        el('editorTabs').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.tab-content').forEach((c) => c.classList.toggle('active', c.id === 'tab-' + b.dataset.tab));
+      });
+
+      ['qrTargetUrl', 'qrPalette', 'qrStyle', 'qrCenterLogo', 'f_name', 'f_nameEn', 'f_tagline', 'f_bio', 'f_landline', 'f_mobile', 'f_email', 'f_theme', 'f_address', 'f_mapGoogle', 'f_mapNeshan', 'f_mapBalad', 'f_mediaMode', 'f_videoUrl', 'f_videoTitle', 'f_videoSubtitle', 'f_offerEnabled', 'f_offerTitle', 'f_offerCode', 'f_offerDesc', 'f_showStudioLink'].forEach((id) => {
+        el(id).addEventListener('input', syncFromForm);
+        el(id).addEventListener('change', syncFromForm);
+      });
+
+      el('socialsEditorList').addEventListener('input', (e) => {
+        const t = e.target;
+        const idx = Number(t.dataset.sidx);
+        const field = t.dataset.sfield;
+        if (Number.isNaN(idx) || !field) return;
+        cfg.socials[idx][field] = t.type === 'checkbox' ? t.checked : t.value.trim();
+        renderQRAndStand();
+      });
+
+      el('dlQrPng').addEventListener('click', () => {
+        const opts = getQrOptions();
+        const ecc = opts.logoText ? 'H' : (qrMode === 'vcard' ? 'M' : 'Q');
+        const qr = MiniQR.encodeQR(getCurrentPayload(), ecc);
+        const c = document.createElement('canvas');
+        MiniQR.renderQRToCanvas(c, qr, { ...opts, pixelSize: 1200 });
+        c.toBlob((blob) => {
+          downloadBlob(blob, `qr-digikhoone-${qrMode}.png`);
+          toast('فایل PNG باکیفیت QR دانلود شد');
+        }, 'image/png');
+      });
+
+      el('dlQrSvg').addEventListener('click', () => {
+        const opts = getQrOptions();
+        const ecc = opts.logoText ? 'H' : (qrMode === 'vcard' ? 'M' : 'Q');
+        const qr = MiniQR.encodeQR(getCurrentPayload(), ecc);
+        const svg = MiniQR.renderQRSVG(qr, { ...opts, size: 1200 });
+        downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `qr-digikhoone-${qrMode}.svg`);
+        toast('فایل وکتور SVG دانلود شد');
+      });
+
+      el('dlStandPng').addEventListener('click', () => {
+        el('standCanvas').toBlob((blob) => {
+          downloadBlob(blob, 'digikhoone-table-stand.png');
+          toast('استند رومیزی آماده چاپ دانلود شد');
+        }, 'image/png');
+      });
+
+      el('downloadConfigBtn').addEventListener('click', () => {
+        const out = `// تنظیمات اختصاصی کارت هوشمند دیجیخونه\nwindow.DIGIKHOONE_CONFIG = ${JSON.stringify(cfg, null, 2)};\n`;
+        downloadBlob(new Blob([out], { type: 'application/javascript;charset=utf-8' }), 'config.js');
+        toast('فایل config.js جدید دانلود شد — در گیتهاب جایگزین کنید');
+      });
+
+      populateForm();
+      renderQRAndStand();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0a08" />
+  <title>دیجیخونه | کارت هوشمند و راه‌های ارتباطی</title>
+  <meta name="description" content="کارت ویزیت هوشمند فروشگاه دیجیخونه (digikhoone.ir / digikhoone.com) — ذخیره سریع مخاطب، تماس مستقیم، واتساپ، شبکه‌های اجتماعی و معرفی ویژه." />
+  <meta property="og:title" content="دیجیخونه | کارت هوشمند فروشگاه" />
+  <meta property="og:description" content="تماس سریع، ذخیره مخاطب، واتساپ، وب‌سایت و راه‌های ارتباطی فروشگاه دیجیخونه." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/hero.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="card-shell">
+    <!-- Hero Cinema Slider / Video Stage -->
+    <section class="hero-stage reveal" id="heroStage" aria-label="معرفی تصویری فروشگاه دیجیخونه">
+      <div class="hero-media-layer" id="heroMediaLayer"></div>
+      <video class="hero-video" id="heroVideo" playsinline autoplay muted loop preload="metadata" style="display:none"></video>
+      <div class="hero-scrim"></div>
+
+      <!-- Stories Progress Bars -->
+      <div class="story-bars" id="storyBars" aria-hidden="true"></div>
+
+      <!-- Top Floating Bar -->
+      <div class="hero-topbar">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">در حال بررسی ساعت کاری...</span>
+        </div>
+        <div class="hero-icon-actions">
+          <div class="media-mode-switch" id="mediaModeSwitch" style="display:none">
+            <button type="button" data-mode="slider" class="active">اسلایدر</button>
+            <button type="button" data-mode="video">ویدیو</button>
+          </div>
+          <div id="videoControls" style="display:none;gap:6px">
+            <button type="button" class="glass-icon-btn" id="videoPlayBtn" aria-label="پخش یا توقف ویدیو"></button>
+            <button type="button" class="glass-icon-btn" id="videoMuteBtn" aria-label="صدا"></button>
+          </div>
+          <button type="button" class="glass-icon-btn" id="heroQrBtn" aria-label="نمایش کد QR"></button>
+          <button type="button" class="glass-icon-btn" id="heroShareBtn" aria-label="اشتراک‌گذاری"></button>
+        </div>
+      </div>
+
+      <!-- Invisible Tap Navigation Zones -->
+      <div class="tap-zones" id="tapZones" aria-hidden="true">
+        <div class="tap-zone" id="tapPrev" title="اسلاید قبلی"></div>
+        <div class="tap-zone" id="tapNext" title="اسلاید بعدی"></div>
+      </div>
+
+      <!-- Slide Caption Overlay -->
+      <div class="hero-caption" id="heroCaption">
+        <span class="slide-kicker" id="slideKicker"></span>
+        <h2 id="slideTitle"></h2>
+        <p id="slideSubtitle"></p>
+        <div class="hero-caption-row">
+          <button type="button" class="slide-cta-btn" id="slideCtaBtn"></button>
+          <span class="slide-counter" id="slideCounter"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand Identity Crest -->
+    <header class="identity-block reveal reveal-d1">
+      <div class="crest-wrap">
+        <div class="crest-inner" id="crestInner">دخ</div>
+      </div>
+      <div class="brand-title-row">
+        <h1 id="brandName">دیجیخونه</h1>
+        <span class="verified-badge" id="verifiedBadge" title="فروشگاه تاییدشده"></span>
+      </div>
+      <div class="brand-en ltr" id="brandEn">DIGIKHOONE</div>
+      <p class="brand-tagline" id="brandTagline"></p>
+      <p class="brand-bio" id="brandBio"></p>
+      <div class="theme-dots" role="group" aria-label="تغییر تم رنگی">
+        <button type="button" class="theme-dot active" data-set-theme="obsidian" title="زغالی و طلایی"></button>
+        <button type="button" class="theme-dot" data-set-theme="sand" title="کرم و برنز"></button>
+        <button type="button" class="theme-dot" data-set-theme="emerald" title="یشمی و برنز"></button>
+        <button type="button" class="theme-dot" data-set-theme="navy" title="سرمه‌ای مینیمال"></button>
+      </div>
+    </header>
+
+    <!-- Primary Save Contact CTA -->
+    <section class="cta-stack reveal reveal-d2" id="ctaStack">
+      <button type="button" class="btn-primary" id="saveContactBtn"></button>
+      <div class="cta-secondary-row">
+        <button type="button" class="btn-secondary" id="openQrBtn"></button>
+        <button type="button" class="btn-secondary" id="shareLinkBtn"></button>
+      </div>
+    </section>
+
+    <!-- Quick Action Dock -->
+    <section class="quick-dock reveal reveal-d2" id="quickDock" aria-label="دسترسی سریع تماس"></section>
+
+    <!-- Direct Phones & Copy Card -->
+    <section class="section-block reveal reveal-d3">
+      <div class="section-label">
+        <span>شماره‌های تماس مستقیم</span>
+      </div>
+      <div class="surface-card" id="phonesCard"></div>
+    </section>
+
+    <!-- Websites -->
+    <section class="section-block reveal reveal-d3">
+      <div class="section-label">
+        <span>وب‌سایت‌های رسمی</span>
+      </div>
+      <div class="website-list" id="websiteList"></div>
+    </section>
+
+    <!-- Social Platforms -->
+    <section class="section-block reveal reveal-d4">
+      <div class="section-label">
+        <span>راه‌های ارتباطی و شبکه‌های اجتماعی</span>
+      </div>
+      <div class="social-grid" id="socialGrid"></div>
+    </section>
+
+    <!-- Special QR Scan Welcome Offer -->
+    <section class="section-block reveal reveal-d4" id="offerSection">
+      <div class="offer-ticket">
+        <div class="offer-badge" id="offerBadge"></div>
+        <h3 id="offerTitle"></h3>
+        <p id="offerDesc"></p>
+        <div class="offer-code-row">
+          <span class="offer-code ltr" id="offerCode"></span>
+          <button type="button" class="mini-copy-btn" id="copyOfferBtn" data-copy="" data-copy-msg="کد هدیه کپی شد" data-keep-label="1"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand Perks -->
+    <section class="section-block reveal reveal-d4">
+      <div class="perks-grid" id="perksGrid"></div>
+    </section>
+
+    <!-- Address & Expandable Hours -->
+    <section class="section-block reveal reveal-d5">
+      <div class="section-label">
+        <span>نشانی و ساعات کاری</span>
+      </div>
+      <div class="info-card">
+        <div class="address-row">
+          <div style="display:flex;gap:10px;align-items:flex-start;min-width:0">
+            <span id="mapIcon" style="color:var(--accent);flex-shrink:0;margin-top:2px"></span>
+            <div>
+              <p class="address-text" id="addressText"></p>
+              <p class="address-note" id="addressNote"></p>
+            </div>
+          </div>
+          <button type="button" class="mini-copy-btn" id="copyAddressBtn" data-copy="" data-copy-msg="نشانی کپی شد" data-keep-label="1"></button>
+        </div>
+        <div class="map-chips" id="mapChips"></div>
+        <button type="button" class="hours-toggle" id="hoursToggle" aria-expanded="false">
+          <span style="display:inline-flex;align-items:center;gap:8px">
+            <span id="clockIcon" style="color:var(--accent);display:inline-flex"></span>
+            <span>مشاهده ساعات کاری هفتگی</span>
+          </span>
+          <span class="hours-chevron" id="hoursChevron"></span>
+        </button>
+        <div class="hours-list" id="hoursList"></div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="card-footer reveal reveal-d5">
+      <div>© دیجیخونه (Digikhoone) — کارت هوشمند اختصاصی</div>
+      <a href="studio.html" class="studio-link" id="studioFooterLink"></a>
+    </footer>
+  </main>
+
+  <!-- Sticky Floating Action Pill -->
+  <nav class="floating-bar" id="floatingBar" aria-label="نوار دسترسی سریع">
+    <a class="float-btn" id="floatCall" href="tel:+982122315757"></a>
+    <button type="button" class="float-btn primary" id="floatSave"></button>
+    <button type="button" class="float-btn" id="floatQr" aria-label="کد QR"></button>
+  </nav>
+
+  <!-- In-App Shareable QR Modal -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 id="qrModalTitle">کد QR کارت دیجیخونه</h3>
+        <button type="button" class="modal-close" id="modalQrClose" data-close-modal="qrModal" aria-label="بستن"></button>
+      </div>
+      <div class="qr-preview-box" id="modalQrBox"></div>
+      <p style="text-align:center;font-size:12px;color:var(--text-muted);margin:0 0 14px">
+        مشتریان یا دوستانتان می‌توانند همین صفحه را مستقیم اسکن کنند.<br />
+        <span class="ltr" style="color:var(--accent);font-weight:600" id="modalQrUrl"></span>
+      </p>
+      <div class="cta-secondary-row">
+        <button type="button" class="btn-secondary" id="modalQrCopyBtn"></button>
+        <button type="button" class="btn-primary" id="modalQrShareBtn" style="padding:11px 14px;font-size:13px;border-radius:14px"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide Details Bottom Sheet -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 id="detailModalTitle"></h3>
+        <button type="button" class="modal-close" id="modalDetailClose" data-close-modal="detailModal" aria-label="بستن"></button>
+      </div>
+      <p class="sheet-body-text" id="detailModalText"></p>
+      <div class="cta-secondary-row">
+        <a class="btn-secondary" id="modalDetailCall" href="tel:+982122315757">تماس مستقیم</a>
+        <a class="btn-primary" id="modalDetailWa" href="https://wa.me/989194200034" target="_blank" rel="noopener" style="padding:11px 14px;font-size:13px;border-radius:14px">پیام در واتساپ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="qr.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
