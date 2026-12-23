@@ -297,7 +297,7 @@
 
     layer.innerHTML = slides.map((s, idx) => `
       <div class="hero-slide${idx === currentSlide ? ' active' : ''}" data-slide="${idx}">
-        <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="${idx === 0 ? 'eager' : 'lazy'}" />
+        <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="eager" decoding="async" />
       </div>
     `).join('');
 
